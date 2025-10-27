@@ -1,42 +1,36 @@
 name: Daily Commit Action
 
 on:
-  # Schedule to run once per day at a specific time (e.g., 5:10 AM UTC)
-  # You MUST use specific numbers, not '*' for minutes/hour.
+  # Schedule to run once per day at 5:10 AM UTC
   schedule:
     - cron: '10 5 * * *' 
   
-  # Allow manual triggering from the Actions tab
+  # Allow manual triggering
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    # Add write permissions for contents
+    # Add write permissions
     permissions:
       contents: write
 
     steps:
-      # Step 1: Check out the repository code
-      - name: Checkout repository
+      # Step 1: Check out code (CORRECTED INDENTATION)
+      - name: Checkout repository 
         uses: actions/checkout@v4
 
-      # Step 2: Include your email in the name (as required)
+      # Step 2: Email step
       - name: Step including email 24f2004709@ds.study.iitm.ac.in
         run: echo "This step is just for the quiz requirement."
 
-      # Step 3: Configure Git, create/update a file, and commit
+      # Step 3: Create commit
       - name: Create a daily commit
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          # Create or update a file with the current timestamp
           echo "Last run: $(date)" > last_run.txt
-          # Add the file to staging
           git add last_run.txt
-          # Commit the changes (add '[skip ci]' to prevent triggering other actions)
-          # Use '|| exit 0' to prevent failure if there are no changes
           git commit -m "Automated daily update [skip ci]" || echo "No changes to commit"
-          # Push the changes back to the repository
           git push
